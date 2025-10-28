@@ -1,0 +1,7 @@
+<footer>
+    <p>&copy; 2025 User Management System | Built with Go & MySQL</p>
+    <!-- Tampilkan total users jika ada -->
+    {{ if .TotalUsers }}
+    <p>Total Users in Database: {{ .TotalUsers }}</p>
+    {{ end }}
+</footer>

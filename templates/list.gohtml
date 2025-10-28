@@ -1,0 +1,63 @@
+<div class="list-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2 style="color: #667eea;">User List</h2>
+        <!-- Button untuk create user baru -->
+        <a href="/users/create" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 500; transition: transform 0.2s;">
+            + Create New User
+        </a>
+    </div>
+
+    <!-- Cek apakah ada users (Action: if) -->
+    {{ if .Users }}
+        <table style="width: 100%; border-collapse: collapse; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <thead>
+                <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <th style="padding: 15px; text-align: left; font-weight: 600;">ID</th>
+                    <th style="padding: 15px; text-align: left; font-weight: 600;">Name</th>
+                    <th style="padding: 15px; text-align: left; font-weight: 600;">Email</th>
+                    <th style="padding: 15px; text-align: left; font-weight: 600;">Created At</th>
+                    <th style="padding: 15px; text-align: center; font-weight: 600;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loop semua users (Action: range) -->
+                {{ range $index, $user := .Users }}
+                <tr style="border-bottom: 1px solid #e0e0e0; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f8f9fa'" onmouseout="this.style.backgroundColor='white'">
+                    <!-- Data: menampilkan field dari User struct -->
+                    <td style="padding: 15px;">{{ $user.ID }}</td>
+                    <td style="padding: 15px; font-weight: 500;">{{ $user.Name }}</td>
+                    <td style="padding: 15px; color: #666;">{{ $user.Email }}</td>
+                    <!-- Function: formatDate untuk format tanggal -->
+                    <td style="padding: 15px; color: #666; font-size: 0.9em;">{{ formatDate $user.CreatedAt }}</td>
+                    <td style="padding: 15px; text-align: center;">
+                        <!-- Link untuk edit -->
+                        <a href="/users/edit?id={{ $user.ID }}" style="background-color: #ffc107; color: #000; padding: 8px 16px; text-decoration: none; border-radius: 5px; margin-right: 5px; font-size: 0.9em; display: inline-block;">
+                            Edit
+                        </a>
+                        <!-- Link untuk delete dengan konfirmasi JavaScript -->
+                        <a href="/users/delete?id={{ $user.ID }}" onclick="return confirm('Are you sure want to delete {{ $user.Name }}?')" style="background-color: #dc3545; color: white; padding: 8px 16px; text-decoration: none; border-radius: 5px; font-size: 0.9em; display: inline-block;">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+
+        <!-- Informasi total users -->
+        <div style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 8px; text-align: center;">
+            <p style="color: #666; font-weight: 500;">
+                <!-- Function: add untuk demo penggunaan function -->
+                Total: {{ .TotalUsers }} user(s) | Showing page 1
+            </p>
+        </div>
+    {{ else }}
+        <!-- Tampilkan jika tidak ada data users (Action: else) -->
+        <div style="text-align: center; padding: 60px 20px;">
+            <p style="color: #999; font-size: 1.2em; margin-bottom: 20px;">No users found in database.</p>
+            <a href="/users/create" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 500; display: inline-block;">
+                Create First User
+            </a>
+        </div>
+    {{ end }}
+</div>

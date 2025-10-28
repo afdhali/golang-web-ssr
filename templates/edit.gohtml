@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .Title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .alert {
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        .info-box {
+            background-color: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+        .info-box p {
+            margin: 5px 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/users" class="back-link">← Back to List</a>
+        
+        <h1>{{ .Title }}</h1>
+        
+        <!-- Tampilkan alert jika ada error message -->
+        {{ if .Message }}
+            <div class="alert alert-{{ .MessageType }}">
+                {{ .Message }}
+            </div>
+        {{ end }}
+
+        <!-- Cek apakah User ada (Action: if) -->
+        {{ if .User }}
+            <!-- Info box untuk menampilkan data existing -->
+            <div class="info-box">
+                <p><strong>User ID:</strong> {{ .User.ID }}</p>
+                <p><strong>Created At:</strong> {{ formatDate .User.CreatedAt }}</p>
+                <p><strong>Updated At:</strong> {{ formatDate .User.UpdatedAt }}</p>
+            </div>
+
+            <!-- Form untuk update user -->
+            <form action="/users/update" method="POST">
+                <!-- Hidden input untuk ID (Data: menggunakan .User.ID) -->
+                <input type="hidden" name="id" value="{{ .User.ID }}">
+                
+                <div class="form-group">
+                    <label for="name">Name *</label>
+                    <!-- Value pre-filled dengan data existing (Data: .User.Name) -->
+                    <input type="text" id="name" name="name" value="{{ .User.Name }}" placeholder="Enter user name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <!-- Value pre-filled dengan data existing (Data: .User.Email) -->
+                    <input type="email" id="email" name="email" value="{{ .User.Email }}" placeholder="Enter user email" required>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">Update User</button>
+                    <button type="button" class="btn-secondary" onclick="window.location.href='/users'">Cancel</button>
+                </div>
+            </form>
+        {{ else }}
+            <!-- Tampilkan jika user tidak ditemukan (Action: else) -->
+            <div class="alert alert-error">
+                User not found!
+            </div>
+            <a href="/users" style="color: #667eea; text-decoration: none; font-weight: 500;">Back to User List</a>
+        {{ end }}
+    </div>
+</body>
+</html>
