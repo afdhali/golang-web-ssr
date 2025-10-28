@@ -305,6 +305,74 @@ templates := template.New("").Funcs(template.FuncMap{
 <p>Total: {{ add 5 3 }}</p>
 ```
 
+### 5. XSS Protection Implementation
+
+#### 🔒 Penambahan Fitur Keamanan - XSS Protection
+
+XSS (Cross-Site Scripting) adalah vulnerability dimana attacker bisa inject malicious script ke dalam web page. Project ini sudah diupdate dengan XSS protection.
+
+#### 📝 Apa itu XSS?
+
+**Contoh serangan XSS:**
+
+```
+User input: <script>alert('Hacked!')</script>
+Jika tidak di-escape, script ini akan dijalankan di browser user lain!
+```
+
+**Bahaya XSS:**
+
+- Mencuri cookies/session
+- Redirect ke website berbahaya
+- Defacing website
+- Keylogging
+
+#### ✅ Cara Golang Melindungi dari XSS
+
+##### 1. Auto-Escape di HTML Template
+
+Golang `html/template` sudah otomatis escape HTML secara default:
+
+```go
+// PENTING: Gunakan html/template, BUKAN text/template
+import "html/template"  // ✅ Correct - Auto escape
+// import "text/template" // ❌ Wrong - Tidak auto escape
+```
+
+**Cara kerja auto-escape:**
+
+```html
+<!-- User input: <script>alert('XSS')</script> -->
+<!-- Output di browser: -->
+&lt;script&gt;alert(&#39;XSS&#39;)&lt;/script&gt;
+
+<!-- Script tidak dijalankan, hanya ditampilkan sebagai text -->
+```
+
+##### 2. Context-Aware Escaping
+
+Golang template pintar untuk escape berdasarkan context:
+
+```html
+<!-- HTML Context -->
+<div>{{ .Name }}</div>
+<!-- Auto escape: < menjadi &lt;, > menjadi &gt; -->
+
+<!-- Attribute Context -->
+<input value="{{ .Email }}" />
+<!-- Auto escape: " menjadi &#34; -->
+
+<!-- JavaScript Context -->
+<script>
+  var name = "{{ .Name }}";
+</script>
+<!-- Auto escape untuk JS string -->
+
+<!-- URL Context -->
+<a href="{{ .URL }}">Link</a>
+<!-- Auto escape untuk URL -->
+```
+
 ## 🔍 Penjelasan Code Detail
 
 ### Repository Pattern

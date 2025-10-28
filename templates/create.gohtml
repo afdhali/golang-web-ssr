@@ -115,12 +115,32 @@
         <form action="/users/store" method="POST">
             <div class="form-group">
                 <label for="name">Name *</label>
-                <input type="text" id="name" name="name" placeholder="Enter user name" required>
+                <!-- ✅ Tambahkan maxlength untuk client-side validation -->
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    placeholder="Enter user name" 
+                    maxlength="255"
+                    pattern="[^<>]*"
+                    title="Special characters < and > are not allowed"
+                    required>
+                <small style="color: #666; font-size: 0.9em;">Max 255 characters, no special HTML characters</small>
             </div>
 
             <div class="form-group">
                 <label for="email">Email *</label>
-                <input type="email" id="email" name="email" placeholder="Enter user email" required>
+                <!-- ✅ Gunakan type="email" untuk built-in validation -->
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    placeholder="Enter user email" 
+                    maxlength="255"
+                    pattern="[^<>]*"
+                    title="Special characters < and > are not allowed"
+                    required>
+                <small style="color: #666; font-size: 0.9em;">Max 255 characters, valid email format required</small>
             </div>
 
             <div class="button-group">

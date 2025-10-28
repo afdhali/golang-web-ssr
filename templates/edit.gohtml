@@ -131,21 +131,41 @@
                 <p><strong>Updated At:</strong> {{ formatDate .User.UpdatedAt }}</p>
             </div>
 
-            <!-- Form untuk update user -->
+           <!-- Form untuk update user -->
             <form action="/users/update" method="POST">
                 <!-- Hidden input untuk ID (Data: menggunakan .User.ID) -->
                 <input type="hidden" name="id" value="{{ .User.ID }}">
                 
                 <div class="form-group">
                     <label for="name">Name *</label>
-                    <!-- Value pre-filled dengan data existing (Data: .User.Name) -->
-                    <input type="text" id="name" name="name" value="{{ .User.Name }}" placeholder="Enter user name" required>
+                    <!-- ✅ Tambahkan maxlength untuk client-side validation -->
+                    <input 
+                        type="text" 
+                        id="name" 
+                        name="name" 
+                        value="{{ .User.Name }}" 
+                        placeholder="Enter user name" 
+                        maxlength="255"
+                        pattern="[^<>]*"
+                        title="Special characters < and > are not allowed"
+                        required>
+                    <small style="color: #666; font-size: 0.9em;">Max 255 characters, no special HTML characters</small>
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email *</label>
-                    <!-- Value pre-filled dengan data existing (Data: .User.Email) -->
-                    <input type="email" id="email" name="email" value="{{ .User.Email }}" placeholder="Enter user email" required>
+                    <!-- ✅ Gunakan type="email" untuk built-in validation -->
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        value="{{ .User.Email }}" 
+                        placeholder="Enter user email" 
+                        maxlength="255"
+                        pattern="[^<>]*"
+                        title="Special characters < and > are not allowed"
+                        required>
+                    <small style="color: #666; font-size: 0.9em;">Max 255 characters, valid email format required</small>
                 </div>
 
                 <div class="button-group">

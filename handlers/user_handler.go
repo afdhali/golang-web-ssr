@@ -2,9 +2,11 @@ package handlers
 
 import (
 	"database/sql"
+	"html"
 	"html/template"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/afdhali/golang-web-ssr/entity"
 	"github.com/afdhali/golang-web-ssr/repositories"
@@ -113,6 +115,10 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	name := r.FormValue("name")
 	email := r.FormValue("email")
 
+	// ✅ SANITASI INPUT - Trim whitespace
+	name = strings.TrimSpace(name)
+	email = strings.TrimSpace(email)
+
 	// Validasi input tidak boleh kosong
 	if name == "" || email == "" {
 		data := PageData{
@@ -123,6 +129,33 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		h.templates.ExecuteTemplate(w, "create.gohtml", data)
 		return
 	}
+
+	// ✅ VALIDASI PANJANG INPUT - Prevent DoS attack
+	if len(name) > 255 || len(email) > 255 {
+		data := PageData{
+			Title:       "Create New User",
+			Message:     "Name or Email is too long (max 255 characters)!",
+			MessageType: "error",
+		}
+		h.templates.ExecuteTemplate(w, "create.gohtml", data)
+		return
+	}
+
+	// ✅ VALIDASI EMAIL FORMAT - Basic email validation
+	if !strings.Contains(email, "@") || !strings.Contains(email, ".") {
+		data := PageData{
+			Title:       "Create New User",
+			Message:     "Invalid email format!",
+			MessageType: "error",
+		}
+		h.templates.ExecuteTemplate(w, "create.gohtml", data)
+		return
+	}
+
+	// ✅ XSS PROTECTION - Manual escape (optional, karena template sudah auto-escape)
+	// Ini untuk extra layer of security di database
+	name = html.EscapeString(name)
+	email = html.EscapeString(email)
 
 	// Buat instance User baru dengan constructor
 	user := entity.NewUser(name, email)
@@ -201,6 +234,10 @@ func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	name := r.FormValue("name")
 	email := r.FormValue("email")
 
+	// ✅ SANITASI INPUT - Trim whitespace
+	name = strings.TrimSpace(name)
+	email = strings.TrimSpace(email)
+
 	// Validasi input tidak boleh kosong
 	if name == "" || email == "" {
 		// Get user data untuk tampilkan kembali di form
@@ -215,6 +252,36 @@ func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 		h.templates.ExecuteTemplate(w, "edit.gohtml", data)
 		return
 	}
+
+	// ✅ VALIDASI PANJANG INPUT
+	if len(name) > 255 || len(email) > 255 {
+		user, _ := h.userRepo.FindById(id)
+		data := PageData{
+			Title:       "Edit User",
+			Message:     "Name or Email is too long (max 255 characters)!",
+			MessageType: "error",
+			User:        user,
+		}
+		h.templates.ExecuteTemplate(w, "edit.gohtml", data)
+		return
+	}
+
+	// ✅ VALIDASI EMAIL FORMAT
+	if !strings.Contains(email, "@") || !strings.Contains(email, ".") {
+		user, _ := h.userRepo.FindById(id)
+		data := PageData{
+			Title:       "Edit User",
+			Message:     "Invalid email format!",
+			MessageType: "error",
+			User:        user,
+		}
+		h.templates.ExecuteTemplate(w, "edit.gohtml", data)
+		return
+	}
+
+	// ✅ XSS PROTECTION - Manual escape
+	name = html.EscapeString(name)
+	email = html.EscapeString(email)
 
 	// Buat user object dengan data baru
 	user := &entity.User{
@@ -243,6 +310,19 @@ func (h *UserHandler) DeleteUser(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
 		http.Redirect(w, r, "/users?message=Invalid user ID&type=error", http.StatusSeeOther)
+		return
+	}
+
+	// ✅ VALIDASI ID - Pastikan ID valid (positive number)
+	if id <= 0 {
+		http.Redirect(w, r, "/users?message=Invalid user ID&type=error", http.StatusSeeOther)
+		return
+	}
+
+	// ✅ OPTIONAL: Cek apakah user exists sebelum delete
+	user, err := h.userRepo.FindById(id)
+	if err != nil || user == nil {
+		http.Redirect(w, r, "/users?message=User not found&type=error", http.StatusSeeOther)
 		return
 	}
 
