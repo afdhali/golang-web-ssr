@@ -168,7 +168,7 @@ Jika berhasil, akan muncul output:
 
 ```
 Database connected successfully
-Server started at http://localhost:8080
+Server started at http://localhost:5050
 ```
 
 ### Step 6: Buka di Browser
